@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from database import Base, engine, db_dependency
 from models import Furniture, Order, Category
 from schemas import CreateOrder, CreateItem
+from email_service import send_order_email
 import logging
 
 logging.basicConfig(
@@ -61,6 +62,8 @@ def create_order(email: str, db: db_dependency, order_data: CreateOrder):
     db.add(order)
     db.commit()
     db.refresh(order)
+
+    send_order_email(user_email=email, items=[i.title for i in items], total=product_prices)
 
     logger.info("Заказ успешно создан")
     return order
