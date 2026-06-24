@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:15
+    container_name: mebel_db
+    restart: always
+    env_file:
+      - .env 
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+
+  app:
+    build: .
+    container_name: mebel_app
+    env_file:
+      - .env 
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+       DB_URL: ${DB_URL}
+
+    
+volumes:
+  postgres_data:
